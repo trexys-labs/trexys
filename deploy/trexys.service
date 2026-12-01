@@ -1,0 +1,37 @@
+[Unit]
+Description=Trexys node
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+User=trexys
+Group=trexys
+SupplementaryGroups=docker
+WorkingDirectory=/opt/trexys
+Environment=TREXYS_HOST=127.0.0.1
+Environment=TREXYS_PORT=8787
+Environment=TREXYS_DATA=/var/lib/trexys
+Environment=TREXYS_RUNNER=docker
+Environment=TREXYS_NETWORK=none
+Environment=TREXYS_RATE=0.0004
+Environment=TREXYS_CURRENCY=USDG
+# On-chain deposits: fill these after deploying contracts/ (see README), then systemctl restart trexys
+#Environment=TREXYS_CHAIN_RPC=https://rpc.mainnet.chain.robinhood.com
+#Environment=TREXYS_CHAIN_ID=4663
+#Environment=TREXYS_VAULT=0x...
+#Environment=TREXYS_VAULT_FROM=<deploy block>
+#Environment=TREXYS_TOKEN=0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168
+#Environment=TREXYS_FUND_URL=https://trexys.xyz/fund
+ExecStart=/usr/bin/node /opt/trexys/server/main.js
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=60
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/trexys
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,35 @@
+name: release
+
+# Publishes a GitHub release for a tag, with the notes for that version taken from CHANGELOG.md.
+# Run it from the Actions tab (or `gh workflow run release -f tag=v0.4.0`) after the tag is pushed.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release, for example v0.4.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag }}
+      - name: Notes from CHANGELOG.md
+        run: |
+          v="${TAG#v}"
+          awk -v v="$v" '$0 ~ "^## \\[?"v"\\]?" {on=1; next} /^## / && on {exit} on' CHANGELOG.md > notes.md
+          test -s notes.md
+        env:
+          TAG: ${{ inputs.tag }}
+      - name: Create or update the release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then gh release edit "$TAG" --title "Trexys ${TAG#v}" --notes-file notes.md
+          else gh release create "$TAG" --title "Trexys ${TAG#v}" --notes-file notes.md --verify-tag; fi
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}

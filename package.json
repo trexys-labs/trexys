@@ -1,0 +1,45 @@
+{
+  "name": "trexys-cli",
+  "version": "0.5.1",
+  "description": "Per-second compute for agents: run any command locally or in a Trexys Cloud sandbox, pay for the seconds it ran, get a signed receipt.",
+  "type": "module",
+  "bin": {
+    "trexys": "bin/trexys.js",
+    "trexys-cli": "bin/trexys.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.17"
+  },
+  "scripts": {
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "keywords": [
+    "agents",
+    "compute",
+    "metering",
+    "receipts",
+    "ed25519",
+    "cli",
+    "mcp",
+    "trexys"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trexys-labs/trexys.git"
+  },
+  "homepage": "https://trexys.xyz",
+  "author": "Trexys (https://trexys.xyz)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/trexys-labs/trexys/issues"
+  }
+}

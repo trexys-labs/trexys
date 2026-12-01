@@ -1,0 +1,51 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+  schedule: [{ cron: "17 6 * * *" }]   # daily: also checks the live node below
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  test:
+    name: CLI, SDK, MCP and node (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy: { matrix: { node: [22, 24] } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ matrix.node }}" }
+      - run: npm test
+      - name: CLI runs from a packed tarball
+        run: |
+          npm pack
+          mkdir /tmp/try && cd /tmp/try && npm init -y >/dev/null && npm i "$GITHUB_WORKSPACE"/trexys-cli-*.tgz
+          TREXYS_HOME=/tmp/try/home npx trexys --version
+          TREXYS_HOME=/tmp/try/home npx trexys run --budget 0.01 -- echo hello
+          TREXYS_HOME=/tmp/try/home npx trexys verify "$(ls /tmp/try/home/receipts/*.json)"
+  contracts:
+    name: Vault contract (Hardhat)
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: contracts } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx hardhat test
+  live:
+    name: Live node at trexys.xyz
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: public endpoints answer
+        run: |
+          curl -fsS https://trexys.xyz/v1/node  | tee node.json  | head -c 300; echo
+          curl -fsS https://trexys.xyz/v1/stats | tee stats.json; echo
+          curl -fsS https://trexys.xyz/v1/feed?limit=3 | head -c 400; echo
+      - name: a public receipt from the node verifies
+        run: |
+          id=$(curl -fsS https://trexys.xyz/v1/feed?limit=50 | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const i=JSON.parse(s).items.find(x=>x.session);if(!i)process.exit(1);console.log(i.session)})')
+          curl -fsS https://trexys.xyz/v1/receipts/$id > receipt.json
+          TREXYS_HOME=/tmp/h node bin/trexys.js verify receipt.json
