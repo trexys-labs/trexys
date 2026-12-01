@@ -6,9 +6,10 @@
   <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Ftrexys.xyz%2Fv1%2Fstats&query=%24.sessions&label=sessions%20on%20the%20node&color=536878" alt="sessions on the live node">
   <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Ftrexys.xyz%2Fv1%2Fnode&query=%24.rate&label=USDG%2Fs&color=333" alt="live rate">
   <img src="https://img.shields.io/badge/dependencies-0-333" alt="zero dependencies">
+  <a href="https://x.com/trexysagent"><img src="https://img.shields.io/badge/X-@trexysagent-111?logo=x" alt="X"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/trexys-labs/trexys?color=333" alt="MIT"></a>
 </p>
-<p align="center"><a href="https://trexys.xyz">trexys.xyz</a> · <a href="#install">docs</a> · <a href="https://trexys.xyz/fund">fund</a> · <a href="CHANGELOG.md">changelog</a></p>
+<p align="center"><a href="https://trexys.xyz">trexys.xyz</a> · <a href="#install">docs</a> · <a href="https://trexys.xyz/fund">fund</a> · <a href="CHANGELOG.md">changelog</a> · <a href="https://x.com/trexysagent">X</a></p>
 
 Per-second compute and settlement for agents. Wrap any command, pay only for the seconds it ran, and get back a receipt signed by the node that ran it.
 
