@@ -157,6 +157,21 @@ To try it locally: `TREXYS_RUNNER=docker node server/main.js` with Docker runnin
 
 Billing is per started second, in USDG with 6 decimals, computed in integers so it never rounds wrong. The default rate is 0.0004 USDG/s and the default budget 2.00 USDG.
 
+## Sandbox
+
+On a Trexys node every session gets its own Docker container, created for that session and removed when it closes:
+
+- no network (`--network none`)
+- 1 CPU, 512 MB memory (no swap), at most 256 processes
+- a read-only root filesystem, with `/work` and `/tmp` as small writable scratch space
+- workers: `python` (python:3.12-slim), `node` (node:22-slim), `shell` (alpine:3.20)
+
+When the budget runs out the command is stopped and the session closes with status `budget_exhausted`.
+
+## Buyback and burn
+
+The token side is separate from compute. From the owner panel on trexys.xyz the operator can buy the token with a set dollar amount and send exactly what was bought to the dead address, or burn tokens the buyback wallet already holds. Nothing runs on its own: every buyback is started by hand, capped per buyback and per day, and each transaction hash is recorded and shown on the site. The token gives no share of revenue.
+
 ## The receipt
 
 ```json
